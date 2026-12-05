@@ -241,33 +241,6 @@ export function CostumeDetail() {
   </section>
 }
 
-export function MarlsaCostumeDetails() {
-  const industrialDesign = additionalCharacterDesigns.find((item) => item.id === 'design-tianzi')
-
-  return <section id="costume-detail" className="marlsa-signal-details" aria-labelledby="marlsa-signal-title" tabIndex={-1}>
-    <div className="marlsa-editorial-frame marlsa-signal-frame">
-      <header className="marlsa-signal-heading">
-        <h2 id="marlsa-signal-title" className="marlsa-editorial-label" aria-label={`${industrialDesign.titleZh}的服装与装备`}>05 / 服装与装备</h2>
-        <a className="marlsa-editorial-text-link" href={industrialDesign.src} data-artwork-viewer="signal" target="_blank" rel="noreferrer">放大查看 <span className="marlsa-link-arrow" aria-hidden="true">↗</span></a>
-      </header>
-      <figure className="marlsa-signal-plate">
-        <a className="marlsa-artwork-zoom-target" href={industrialDesign.src} data-artwork-viewer="signal" aria-label="放大信号 02 完整设定板" target="_blank" rel="noreferrer">
-          <PerformancePicture
-            sourceKey={performanceKeyForAsset(industrialDesign)}
-            widths={performanceWidthsForAsset(industrialDesign)}
-            fallback={industrialDesign.src}
-            sizes="(max-width: 720px) 90vw, min(90vw, 1100px, max(620px, calc(150svh - 175px)))"
-            {...getAssetDimensions(industrialDesign)}
-            alt="信号 02 完整设定板，包含正面、侧面和背面、信号长刃、配色与局部细节"
-            loading="lazy"
-            decoding="async"
-          />
-        </a>
-      </figure>
-    </div>
-  </section>
-}
-
 export function MarlsaPortraitStudies() {
   const [darkPortrait, lightPortrait] = portraitStudies
   const [, redProfile, blueSky] = selectedWorks

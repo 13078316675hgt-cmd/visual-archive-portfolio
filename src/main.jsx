@@ -30,7 +30,7 @@ import './marlsa-artwork-refinement.css'
 import { MarlsaChapterReturn, MarlsaDesignCase, MarlsaDirectory, MarlsaFeaturedWorks, MarlsaGreenOracle, MarlsaPortfolioHome } from './components/MarlsaEditorialPages.jsx'
 import ViewportPerformance from './components/ViewportPerformance.jsx'
 import MarlsaArchiveEnding from './components/MarlsaArchiveEnding.jsx'
-import { AdditionalCharacterDesigns, CharacterSheets, MarlsaCostumeDetails, MarlsaPortraitStudies, SelectedWorks } from './components/ContentPortfolioPages.jsx'
+import { AdditionalCharacterDesigns, CharacterSheets, MarlsaPortraitStudies, SelectedWorks } from './components/ContentPortfolioPages.jsx'
 import { D0919Page01 } from './components/D0919Pages.jsx'
 import { D1001ProfessionalProfile } from './components/D1001LockedMasterPages.jsx'
 import { Page02Poster } from './components/Page02Poster.jsx'
@@ -41,9 +41,8 @@ const WEBSITE_DEFERRED_SECTIONS = Object.freeze([
   { id: 'key-visual-01', Component: D0919Page01, aliases: [], chapterReturn: true, artwork: 'Dragon Oath' },
   { id: 'key-visual-02', Component: Page02Poster, aliases: ['page-02'], chapterReturn: true, artwork: 'Key Visual 02' },
   { id: 'key-visual-03', Component: MarlsaGreenOracle, aliases: [], chapterReturn: true, artwork: 'Green Oracle' },
-  { id: 'process-workflow', Component: MarlsaDesignCase, aliases: [], chapterReturn: true },
+  { id: 'process-workflow', Component: MarlsaDesignCase, aliases: ['costume-detail'] },
   { id: 'character-sheets', Component: CharacterSheets, aliases: [], chapterReturn: true },
-  { id: 'costume-detail', Component: MarlsaCostumeDetails, aliases: [], chapterReturn: true },
   { id: 'portrait-studies', Component: MarlsaPortraitStudies, aliases: [] },
   { id: 'selected-works', Component: SelectedWorks, aliases: [], chapterReturn: true },
   { id: 'additional-designs', Component: AdditionalCharacterDesigns, aliases: [], chapterReturn: true },

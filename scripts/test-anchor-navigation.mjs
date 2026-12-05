@@ -16,7 +16,7 @@ const routes = [
   ['#key-visual-03', 'key-visual-03'],
   ['#process-workflow', 'process-workflow'],
   ['#character-sheets', 'character-sheets'],
-  ['#costume-detail', 'costume-detail'],
+  ['#costume-detail', 'process-workflow'],
   ['#portrait-studies', 'portrait-studies'],
   ['#selected-works', 'selected-works'],
   ['#additional-designs', 'additional-designs'],
@@ -31,7 +31,6 @@ const directoryDestinations = [
   '#featured-works',
   '#character-sheets',
   '#selected-works',
-  '#costume-detail',
   '#portrait-studies',
   '#additional-designs',
   '#professional-profile',
@@ -134,6 +133,11 @@ try {
   await directoryPage.getByRole('link', { name: /设计案例.*信号 02/ }).click()
   await waitForRoute(directoryPage, 'process-workflow')
   record('directory case study', directoryPage.url().endsWith('#process-workflow'))
+  const caseChapter = directoryPage.locator('#process-workflow')
+  record('Signal 02 uses one presentation sheet in one chapter',
+    await caseChapter.locator('.marlsa-case-art img').count() === 1
+    && await caseChapter.locator('#costume-detail').count() === 1
+    && await directoryPage.locator('main > #costume-detail').count() === 0)
 
   await directoryPage.goto(`${baseUrl}/#contents`, { waitUntil: 'networkidle' })
   await waitForRoute(directoryPage, 'contents')

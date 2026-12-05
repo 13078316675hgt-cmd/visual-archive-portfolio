@@ -146,7 +146,6 @@ const directoryGroups = [
       ['#featured-works', '精选主视觉', 'Selected Works', 'signal'],
       ['#character-sheets', '角色三视图', 'Character Sheets', 'turnaround'],
       ['#selected-works', '角色展示', 'Character Presentation', 'bust'],
-      ['#costume-detail', '服装与装备', 'Costume & Props', 'costume'],
       ['#portrait-studies', '肖像研究', 'Portrait Studies', 'portrait'],
       ['#additional-designs', '角色档案', 'Design Archive', 'archive'],
     ],
@@ -202,31 +201,35 @@ export function MarlsaDirectory() {
 }
 
 const caseDetails = [
-  ['轮廓与身份', '长外套和分片下摆是三面共用的识别特征。正面保留较完整的轮廓，侧面交代衣摆和腿部的距离，背面露出装备的安装位置。'],
-  ['材质与信号色', '半透明外壳让里面的服装和三角支撑可见。黑白灰承担大面积明暗，荧光绿只出现在挂件、绑带与长刃等少数识别点。'],
-  ['交付与核对', '三视图用来对照同一部件的位置。独立武器图和领口、腰部、背部、鞋靴特写，补足全身图难以读清的结构。'],
+  ['轮廓', '长外套与分片下摆贯穿三视图，背面露出装备的安装位置。'],
+  ['材质', '半透明外壳露出三角支撑，荧光绿标记挂件、绑带和长刃。'],
+  ['装备', '独立长刃图与底部特写补足腰挂、背负装置和鞋靴的结构。'],
 ]
 
 export function MarlsaDesignCase() {
-  return <section id="process-workflow" className="marlsa-design-case marlsa-editorial-frame" aria-labelledby="marlsa-case-title" tabIndex={-1}>
-    <header className="marlsa-editorial-heading">
-      <h2 id="marlsa-case-title"><span>{industrialDesign.titleZh}</span><small>工业题材角色设定</small></h2>
-      <p>设计案例 / {industrialDesign.roleZh}</p>
-    </header>
-    <p className="marlsa-case-question">怎样让防护层、背部装备与信号长刃各自可辨，同时让三视图一眼看出是同一个角色？</p>
-    <div className="marlsa-case-grid">
+  return <section id="process-workflow" className="marlsa-design-case" aria-labelledby="marlsa-case-title" tabIndex={-1}>
+    <span id="costume-detail" className="page-deep-link-alias" aria-hidden="true" />
+    <div className="marlsa-editorial-frame marlsa-case-spread">
+      <header className="marlsa-case-heading">
+        <p className="marlsa-case-label">角色设定 / 服装与装备</p>
+        <h2 id="marlsa-case-title">信号 <span>02</span></h2>
+        <p className="marlsa-case-role">{industrialDesign.roleZh}</p>
+      </header>
+
       <figure className="marlsa-case-art">
-        <a className="marlsa-artwork-zoom-target" href={industrialDesign.src} data-artwork-viewer="signal" target="_blank" rel="noreferrer" aria-label={`放大${industrialDesign.titleZh}设定图`}>
-          <EditorialArtwork artwork={industrialDesign} sizes="(max-width: 800px) 92vw, 59vw" loading="lazy" />
+        <a className="marlsa-artwork-zoom-target" href={industrialDesign.src} data-artwork-viewer="signal" target="_blank" rel="noreferrer" aria-label="放大信号 02 完整设定图">
+          <EditorialArtwork artwork={industrialDesign} sizes="(max-width: 900px) 90vw, min(68vw, 952px)" loading="lazy" />
+          <span className="marlsa-case-art-action"><span>完整设定图</span><span>放大查看 <Arrow diagonal /></span></span>
         </a>
-        <figcaption><span>三视图、武器与局部细节</span><a href={industrialDesign.src} data-artwork-viewer="signal" target="_blank" rel="noreferrer">放大查看 <Arrow diagonal /></a></figcaption>
       </figure>
-      <div className="marlsa-case-notes">
-        <ol>
-          {caseDetails.map(([title, detail]) => <li key={title}><h3>{title}</h3><p>{detail}</p></li>)}
-        </ol>
-        <a className="marlsa-editorial-text-link" href="#costume-detail">查看服装结构章节 <Arrow /></a>
-      </div>
+
+      <dl className="marlsa-case-notes">
+        {caseDetails.map(([title, detail]) => <div key={title}><dt>{title}</dt><dd>{detail}</dd></div>)}
+      </dl>
+
+      <footer className="marlsa-case-footer">
+        <a href="#contents">作品目录 <Arrow /></a>
+      </footer>
     </div>
   </section>
 }

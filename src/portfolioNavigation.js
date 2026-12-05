@@ -19,9 +19,12 @@ export const PORTFOLIO_URL_ROUTES = Object.freeze([
   { id: 'about-the-creator', hash: '#about-the-creator', aliases: ['#end', '#resume-contact-contact'] },
 ])
 
-export const getPortfolioRouteForHash = (hash) => PORTFOLIO_URL_ROUTES.find((route) => (
-  route.hash === hash || route.aliases.includes(hash)
-)) || null
+export function getPortfolioRouteForHash(hash) {
+  const mergedCostumeChapter = hash === '#costume-detail'
+    && !document.documentElement.classList.contains('portfolio-pdf-mode')
+  const destination = mergedCostumeChapter ? '#process-workflow' : hash
+  return PORTFOLIO_URL_ROUTES.find((route) => route.hash === destination || route.aliases.includes(destination)) || null
+}
 
 function focusChapter(target) {
   if (!(target instanceof HTMLElement)) return
