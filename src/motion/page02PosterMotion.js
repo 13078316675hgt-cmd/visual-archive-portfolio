@@ -6,7 +6,7 @@ const FINAL_STATE = {
 }
 
 export function initPage02PosterMotion(section) {
-  if (!section || !window.matchMedia('(min-width: 901px)').matches) return () => {}
+  if (!section || section.closest('.marlsa-site') || !window.matchMedia('(min-width: 901px)').matches) return () => {}
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const canvas = section.querySelector('.kv02-poster-canvas')

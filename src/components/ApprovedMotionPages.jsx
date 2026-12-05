@@ -29,8 +29,8 @@ const activateAnchorOnSpace = (event) => {
   event.currentTarget.click()
 }
 
-const activateImageSources = (root) => {
-  const allImages = [...root.querySelectorAll('img')]
+const activateImageSources = (root, selector = 'img') => {
+  const allImages = [...root.querySelectorAll(selector)]
   allImages.forEach((image) => {
     if (image.dataset.approvedSrc && image.src !== image.dataset.approvedSrc) {
       image.loading = 'eager'
@@ -40,8 +40,8 @@ const activateImageSources = (root) => {
   return allImages
 }
 
-const preloadImages = async (root) => {
-  const allImages = activateImageSources(root)
+const preloadImages = async (root, selector) => {
+  const allImages = activateImageSources(root, selector)
   const criticalImages = allImages.filter((image) => image.dataset.motionCritical === 'true')
   const images = root.dataset.approvedMotion === 'page03' ? allImages : criticalImages.length ? criticalImages : allImages.slice(0, 1)
   await Promise.allSettled(images.map(async (image) => {
@@ -53,6 +53,7 @@ const preloadImages = async (root) => {
     }
     if (typeof image.decode === 'function') await image.decode().catch(() => {})
   }))
+  return images.every((image) => image.naturalWidth > 1)
 }
 
 function useApprovedMotion(createTimeline, { eventName, current = false, once = false } = {}) {
@@ -68,6 +69,8 @@ function useApprovedMotion(createTimeline, { eventName, current = false, once = 
     let active = false
     let disposed = false
     let enterToken = 0
+    let preloaded
+    let seenInViewport = false
 
     const context = gsap.context(() => {
       timeline = createTimeline(root)
@@ -82,7 +85,7 @@ function useApprovedMotion(createTimeline, { eventName, current = false, once = 
     const showFinal = () => {
       timeline.progress(1).pause()
       root.dataset.motionState = 'complete'
-      root.dataset.motionMode = reduced ? 'reduced' : 'mobile-final'
+      root.dataset.motionMode = reduced ? 'reduced' : mobile ? 'mobile-final' : 'desktop-final'
       if (root.dataset.approvedMotion === 'directory') section.dataset.archivePhase = 'complete'
     }
 
@@ -91,7 +94,7 @@ function useApprovedMotion(createTimeline, { eventName, current = false, once = 
       const token = ++enterToken
       root.dataset.motionState = 'loading'
       if (root.dataset.approvedMotion === 'directory') section.dataset.archivePhase = 'initial'
-      await preloadImages(root)
+      await (preloaded || preloadImages(root))
       if (disposed || token !== enterToken || !active) return
       root.dataset.motionState = 'playing'
       root.dataset.playCount = String((Number(root.dataset.playCount) || 0) + 1)
@@ -101,7 +104,7 @@ function useApprovedMotion(createTimeline, { eventName, current = false, once = 
     }
 
     if (reduced || mobile) {
-      if (reduced && current) activateImageSources(root)
+      if (!mobile && (current || once)) activateImageSources(root)
       showFinal()
       return () => {
         disposed = true
@@ -111,26 +114,24 @@ function useApprovedMotion(createTimeline, { eventName, current = false, once = 
       }
     }
 
+    // The desktop Page 03 section is mounted shortly before it enters the viewport.
+    if (once) preloaded = preloadImages(root)
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (entry.target !== section) continue
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.28) {
+        if (entry.isIntersecting) seenInViewport = true
+        if (!active && entry.isIntersecting && entry.intersectionRatio >= 0.28) {
           const revisiting = root.dataset.hasEntered === 'true'
-          if (once && revisiting) {
-            active = true
-            activateImageSources(root)
-            showFinal()
-            observer.disconnect()
-            continue
-          }
           root.dataset.hasEntered = 'true'
           active = true
-          if (once) observer.disconnect()
           void play({ restart: once ? false : revisiting })
-        } else if (!entry.isIntersecting) {
+        } else if (!entry.isIntersecting && seenInViewport) {
           active = false
           enterToken += 1
-          timeline.pause()
+          if (once && root.dataset.hasEntered === 'true') {
+            showFinal()
+            observer.disconnect()
+          } else timeline.pause()
         }
       }
     }, { threshold: [0, 0.28, 0.6] })
@@ -146,7 +147,6 @@ function useApprovedMotion(createTimeline, { eventName, current = false, once = 
     if (current) {
       root.dataset.hasEntered = 'true'
       active = true
-      if (once) observer.disconnect()
       void play()
     }
 
@@ -283,40 +283,31 @@ export function ApprovedDirectoryMotion() {
 }
 
 export function ApprovedPage03Motion() {
+  const currentOnMount = useRef(window.location.hash === '#key-visual-03')
   const ref = useApprovedMotion(createApprovedPage03Timeline, {
-    current: window.location.hash === '#key-visual-03',
+    current: currentOnMount.current,
     once: true,
   })
-
-  useLayoutEffect(() => {
-    const root = ref.current
-    if (!root?.closest('.marlsa-site')) return undefined
-    const fit = () => root.style.setProperty('--marlsa-art-scale', String(Math.min(root.clientWidth / 1920, root.clientHeight / 1080)))
-    const observer = new ResizeObserver(fit)
-    observer.observe(root)
-    fit()
-    return () => { observer.disconnect(); root.style.removeProperty('--marlsa-art-scale') }
-  }, [ref])
 
   return <div ref={ref} className="approved-motion-desktop approved-motion-page03" data-approved-motion="page03">
     <div className="approved-motion-canvas">
       <div className="am-page03-registered">
-        <img className="am-page03-base" src={`${base}assets/approved/web/kv03-2400.webp`} alt="" aria-hidden="true" />
-        <div className="am-layer"><LayerImage page="page03" file="page03-background-paper.png" critical /></div>
-        <div className="am-layer"><LayerImage page="page03" file="page03-background-mountain-wash.png" critical /></div>
+        <img className="am-page03-base" src={`${base}assets/approved/web/kv03-2400.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+        <div className="am-layer"><LayerImage page="page03" file="page03-background-paper.webp" critical /></div>
+        <div className="am-layer"><LayerImage page="page03" file="page03-background-mountain-wash.webp" critical /></div>
         <LayerImage page="page03" file="page03-gold-diagonal-guides.svg" className="am-page03-gold" data-p3-gold />
         <div className="am-page03-art-parent">
-          <div className="am-page03-part" data-p3-opening><LayerImage page="page03" file="page03-part-opening-character-snake-v2.png" critical /></div>
-          <div className="am-page03-part am-soft-115" data-p3-snake-rear><LayerImage page="page03" file="page03-part-snake-rear-v2.png" /></div>
-          <div className="am-page03-part am-soft-left" data-p3-ribbons><LayerImage page="page03" file="page03-part-ribbons-v2.png" /></div>
-          <div className="am-page03-part am-soft-right" data-p3-energy><LayerImage page="page03" file="page03-part-energy-v2.png" /></div>
-          <div className="am-page03-part am-soft-right" data-p3-waves><LayerImage page="page03" file="page03-part-waves-v2.png" /></div>
-          <div className="am-page03-part am-soft-115" data-p3-remainder><LayerImage page="page03" file="page03-part-remainder-v2.png" /></div>
+          <div className="am-page03-part" data-p3-opening><LayerImage page="page03" file="page03-part-opening-character-snake-v2.webp" critical /></div>
+          <div className="am-page03-part am-soft-115" data-p3-snake-rear><LayerImage page="page03" file="page03-part-snake-rear-v2.webp" /></div>
+          <div className="am-page03-part am-soft-left" data-p3-ribbons><LayerImage page="page03" file="page03-part-ribbons-v2.webp" /></div>
+          <div className="am-page03-part am-soft-right" data-p3-energy><LayerImage page="page03" file="page03-part-energy-v2.webp" /></div>
+          <div className="am-page03-part am-soft-right" data-p3-waves><LayerImage page="page03" file="page03-part-waves-v2.webp" /></div>
+          <div className="am-page03-part am-soft-115" data-p3-remainder><LayerImage page="page03" file="page03-part-remainder-v2.webp" /></div>
         </div>
-        <div className="am-page03-ui" data-p3-ui-left><LayerImage page="page03" file="page03-ui-left-primary.png" /></div>
-        <div className="am-page03-ui" data-p3-ui-top><LayerImage page="page03" file="page03-ui-top-rules.png" /></div>
-        <div className="am-page03-ui" data-p3-ui-right><LayerImage page="page03" file="page03-ui-right-markers.png" /></div>
-        <div className="am-page03-ui" data-p3-ui-bottom><LayerImage page="page03" file="page03-ui-bottom-wedge.png" /></div>
+        <div className="am-page03-ui" data-p3-ui-left><LayerImage page="page03" file="page03-ui-left-primary.webp" /></div>
+        <div className="am-page03-ui" data-p3-ui-top><LayerImage page="page03" file="page03-ui-top-rules.webp" /></div>
+        <div className="am-page03-ui" data-p3-ui-right><LayerImage page="page03" file="page03-ui-right-markers.webp" /></div>
+        <div className="am-page03-ui" data-p3-ui-bottom><LayerImage page="page03" file="page03-ui-bottom-wedge.webp" /></div>
       </div>
     </div>
     <div className="marlsa-page03-interface" data-marlsa-p3-interface>

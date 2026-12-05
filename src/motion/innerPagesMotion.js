@@ -18,7 +18,7 @@ const waitForImages = async (section) => {
 }
 
 const createOneShotMotion = (section, pageName, buildTimeline, finalTargets) => {
-  if (!section || !window.matchMedia(DESKTOP_MEDIA).matches) return () => {}
+  if (!section || section.closest('.marlsa-site') || !window.matchMedia(DESKTOP_MEDIA).matches) return () => {}
   const reduced = window.matchMedia(REDUCED_MEDIA).matches
   let disposed = false
   let observer = null

@@ -309,15 +309,15 @@
 }
 
 #contents,
-#key-visual-03,
+#key-visual-03:not(.marlsa-oracle),
 #end {
   min-height: 100vh;
 }
 
 @media (min-width: 901px) {
-  #title > :not(.approved-motion-desktop),
-  #contents > :not(.approved-motion-desktop):not(.end-page-legacy-anchor),
-  #key-visual-03 > :not(.approved-motion-desktop),
+  #title:not(.marlsa-portfolio-home) > :not(.approved-motion-desktop),
+  #contents:not(.marlsa-editorial-directory) > :not(.approved-motion-desktop):not(.end-page-legacy-anchor),
+  #key-visual-03:not(.marlsa-oracle) > :not(.approved-motion-desktop),
   #end > :not(.approved-motion-desktop):not(.end-page-legacy-anchor) {
     visibility: hidden;
     pointer-events: none;

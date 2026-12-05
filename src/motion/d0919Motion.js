@@ -135,6 +135,7 @@ export function initD0919DirectoryMotion(section) {
 }
 
 export function initD0919Page01Motion(section) {
+  if (section?.closest('.marlsa-site')) return () => {}
   if (!section) return () => {}
 
   const reduced = window.matchMedia(REDUCED_MEDIA).matches

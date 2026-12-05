@@ -94,16 +94,18 @@ export default function ContinuumCanvas({ active, fallback }) {
     const dprUniform = gl.getUniformLocation(program, 'uDpr')
     let width = 1, height = 1, elapsed = 0, previous = null, frame = 0, visible = false
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const drawInterval = 1000 / 72 - 1
     const draw = () => {
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.uniform1f(clock, elapsed)
       gl.drawArrays(gl.TRIANGLES, 0, 92 * 8 * 6)
     }
     const tick = now => {
+      frame = requestAnimationFrame(tick)
+      if (previous !== null && now - previous < drawInterval) return
       if (previous !== null) elapsed += Math.min((now - previous) / 1000, .05)
       previous = now
       draw()
-      frame = requestAnimationFrame(tick)
     }
     const sync = () => {
       cancelAnimationFrame(frame); frame = 0; previous = null

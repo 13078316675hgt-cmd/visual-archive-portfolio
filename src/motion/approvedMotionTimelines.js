@@ -135,7 +135,6 @@ export function createApprovedPage03Timeline(root) {
       opacity: 1, y: 0, duration: 0.38, stagger: 0.035,
     }, 0.88)
     .addLabel('complete', 1.5)
-    .to({}, { duration: 1.1 }, 1.5)
 
   return tl
 }

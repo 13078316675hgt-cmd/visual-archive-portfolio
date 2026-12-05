@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import SeascapeEntryCanvas from './SeascapeEntryCanvas.jsx'
 import ContinuumCanvas from './ContinuumCanvas.jsx'
+import resumeContent from '../data/resumeContent.js'
 
 const scene = {
   title: 'FORM IN MOTION',
   subtitle: '形随想生',
   category: 'CHARACTER / CONCEPT ART',
   detail: '从轮廓到性格，从构想到画面。关于角色与想象的创作记录。',
-  type: 'SELECTED WORKS / HUANG GUOTAI',
+  type: `SELECTED WORKS / ${resumeContent.identity.name}`,
 }
 
 function MemoryStructure({ active }) {
@@ -144,10 +145,20 @@ function MemoryStructure({ active }) {
 const BUBBLE_GEOMETRY = Array.from({ length: 18 }, (_, index) => ({ '--bx': `${7 + ((index * 43) % 88)}%`, '--by': `${-14 + ((index * 19) % 24)}%`, '--bs': `${7 + ((index * 13) % 23)}px` }))
 export default function MarlsaArchiveHome() {
   const [structureActive, setStructureActive] = useState(false)
+  const [showOcean, setShowOcean] = useState(() => (
+    (!window.location.hash || window.location.hash === '#title')
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ))
 
   useEffect(() => {
-    const stop = () => setStructureActive(false)
-    const start = () => setStructureActive(true)
+    const stop = () => {
+      setStructureActive(false)
+      setShowOcean(true)
+    }
+    const start = () => {
+      setShowOcean(false)
+      setStructureActive(true)
+    }
     window.addEventListener('portfolio:home-opening-start', stop)
     window.addEventListener('portfolio:home-opening-complete', start)
     const frame = window.requestAnimationFrame(() => {
@@ -191,7 +202,7 @@ export default function MarlsaArchiveHome() {
       <p><b>{scene.subtitle}</b>{scene.detail}</p>
     </section>
 
-    <div className="marlsa-memory-bottom-mark marlsa-home-reveal"><span>HUANG GUOTAI / 黄国泰</span><span>CHARACTER & CONCEPT DESIGN</span></div>
+    <div className="marlsa-memory-bottom-mark marlsa-home-reveal"><span>{resumeContent.identity.name}</span><span>CHARACTER & CONCEPT DESIGN</span></div>
     <a className="marlsa-seascape-credit marlsa-home-reveal" href="https://github.com/tdmaav/shadertoy/blob/master/Seascape.shader" target="_blank" rel="noreferrer">SEASCAPE / TDM / CC BY-NC-SA 3.0</a>
 
     <div className="marlsa-entry" aria-hidden="true">
@@ -224,7 +235,7 @@ export default function MarlsaArchiveHome() {
         <div className="marlsa-entry-prelude-horizon"><span /><small>SURFACE / 00.0 — DEPTH FIELD ACTIVE</small></div>
       </div>
       <div className="marlsa-entry-splash" />
-      <div className="marlsa-entry-ocean"><SeascapeEntryCanvas /></div>
+      <div className="marlsa-entry-ocean">{showOcean && <SeascapeEntryCanvas />}</div>
       <div className="marlsa-entry-bridge">
         <svg viewBox="0 0 1000 520" preserveAspectRatio="none"><path d="M-80 286C96 190 170 334 300 265S504 157 627 261 843 323 1080 197" /><path d="M-80 319C105 219 192 359 315 291S510 186 640 285 866 347 1080 226" /><g><rect x="170" y="270" width="20" height="20" /><rect x="300" y="255" width="20" height="20" /><rect x="617" y="251" width="20" height="20" /><rect x="835" y="300" width="20" height="20" /></g></svg>
         <span>MEMORY STRUCTURE ACQUIRED / TRANSFERRING</span>

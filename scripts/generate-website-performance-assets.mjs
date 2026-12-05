@@ -48,7 +48,7 @@ const definitions = [
     'character-sheet-02-1600.webp',
     'character-sheet-03-1600.webp',
     'character-sheet-04-1800.webp',
-    'portrait-01-1600.webp',
+    'portrait-saber-2000.png',
     'portrait-white-hair-1600.webp',
     'character-presentation-purple-1600.webp',
     'study-red-profile-1600.webp',

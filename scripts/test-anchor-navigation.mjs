@@ -9,6 +9,7 @@ const validationPath = path.join(reviewDir, 'navigation-validation.json')
 
 const routes = [
   ['#contents', 'contents'],
+  ['#featured-works', 'featured-works'],
   ['#key-visual-01', 'key-visual-01'],
   ['#key-visual-02', 'key-visual-02'],
   ['#page-02', 'key-visual-02'],
@@ -27,16 +28,19 @@ const routes = [
 ]
 
 const directoryDestinations = [
-  '#key-visual-01',
-  '#selected-works',
-  '#additional-designs',
-  '#process-workflow',
+  '#featured-works',
   '#character-sheets',
+  '#selected-works',
+  '#costume-detail',
+  '#portrait-studies',
+  '#additional-designs',
   '#professional-profile',
   '#about-the-creator',
 ]
 
 const forbiddenIdentity = [
+  '黄国泰',
+  ['HUANG', 'GUOTAI'].join(' '),
   ['1310764448', 'qq.com'].join('@'),
   ['131', '0764', '4448'].join(' '),
   ['Vekko', '9029'].join('_'),
@@ -97,7 +101,8 @@ try {
       && state.requestedHashPresent
       && !state.placeholder
       && Math.abs(state.top) < 3
-      && state.height >= 700
+      && state.height > 0
+      && (canonicalId === 'featured-works' || state.height >= 700)
       && state.textLength > 20
       && !state.page02AtTop
     record(`direct refresh ${hash}`, pass, state)
@@ -108,13 +113,15 @@ try {
   const directoryPage = await directoryContext.newPage()
   await directoryPage.goto(`${baseUrl}/#contents`, { waitUntil: 'networkidle' })
   await waitForRoute(directoryPage, 'contents')
-  const hrefs = await directoryPage.locator('.d1001-directory-card').evaluateAll((links) => links.map((link) => link.getAttribute('href')))
-  record('directory card destinations', JSON.stringify(hrefs) === JSON.stringify(directoryDestinations), { hrefs })
+  const directoryLinks = directoryPage.getByRole('navigation', { name: '作品集章节' }).getByRole('link')
+  const hrefs = await directoryLinks.evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+  record('directory link destinations', JSON.stringify(hrefs) === JSON.stringify(directoryDestinations), { hrefs })
+  record('directory displays current portfolio period', await directoryPage.getByText('2019 — 至今', { exact: true }).isVisible())
 
   for (let index = 0; index < directoryDestinations.length; index += 1) {
     await directoryPage.goto(`${baseUrl}/#contents`, { waitUntil: 'networkidle' })
     await waitForRoute(directoryPage, 'contents')
-    await directoryPage.locator('.d1001-directory-card').nth(index).click()
+    await directoryLinks.nth(index).click()
     const destination = directoryDestinations[index]
     const canonicalId = routes.find(([hash]) => hash === destination)?.[1]
     await waitForRoute(directoryPage, canonicalId)
@@ -122,29 +129,29 @@ try {
     record(`directory click ${destination}`, directoryPage.url().endsWith(destination) && Math.abs(top) < 3, { top })
   }
 
-  for (const [navSelector, expected, canonicalId] of [
-    ['.d1001-nav-resume', '#professional-profile', 'professional-profile'],
-    ['.d1001-nav-contact', '#about-the-creator', 'about-the-creator'],
-  ]) {
-    await directoryPage.goto(`${baseUrl}/#contents`, { waitUntil: 'networkidle' })
-    await waitForRoute(directoryPage, 'contents')
-    await directoryPage.locator('.d1001-directory-top details').evaluate((details) => { details.open = true })
-    await directoryPage.locator(navSelector).click()
-    await waitForRoute(directoryPage, canonicalId)
-    record(`${expected.slice(1).toUpperCase()} top navigation`, directoryPage.url().endsWith(expected))
-  }
+  await directoryPage.goto(`${baseUrl}/#contents`, { waitUntil: 'networkidle' })
+  await waitForRoute(directoryPage, 'contents')
+  await directoryPage.getByRole('link', { name: /设计案例.*信号 02/ }).click()
+  await waitForRoute(directoryPage, 'process-workflow')
+  record('directory case study', directoryPage.url().endsWith('#process-workflow'))
 
   await directoryPage.goto(`${baseUrl}/#contents`, { waitUntil: 'networkidle' })
   await waitForRoute(directoryPage, 'contents')
-  await directoryPage.locator('.d1001-directory-card').first().click()
-  await waitForRoute(directoryPage, 'key-visual-01')
+  await directoryPage.getByRole('link', { name: '返回首页', exact: true }).click()
+  await directoryPage.waitForFunction(() => !location.hash && scrollY < 3)
+  record('directory return home', await directoryPage.locator('#marlsa-portfolio-title').isVisible())
+
+  await directoryPage.goto(`${baseUrl}/#contents`, { waitUntil: 'networkidle' })
+  await waitForRoute(directoryPage, 'contents')
+  await directoryLinks.first().click()
+  await waitForRoute(directoryPage, 'featured-works')
   await directoryPage.goBack({ waitUntil: 'networkidle' })
   await waitForRoute(directoryPage, 'contents')
   const backHash = await directoryPage.evaluate(() => location.hash)
   await directoryPage.goForward({ waitUntil: 'networkidle' })
-  await waitForRoute(directoryPage, 'key-visual-01')
+  await waitForRoute(directoryPage, 'featured-works')
   const forwardHash = await directoryPage.evaluate(() => location.hash)
-  record('browser back and forward', backHash === '#contents' && forwardHash === '#key-visual-01', { backHash, forwardHash })
+  record('browser back and forward', backHash === '#contents' && forwardHash === '#featured-works', { backHash, forwardHash })
   await directoryContext.close()
 
   const reducedContext = await browser.newContext({ viewport: { width: 1672, height: 941 }, reducedMotion: 'reduce' })
@@ -199,7 +206,7 @@ try {
     await identityPage.goto(`${baseUrl}/${hash}`, { waitUntil: 'networkidle' })
     await waitForRoute(identityPage, canonicalId)
     const text = await identityPage.locator(`#${canonicalId}`).innerText()
-    record(`canonical identity ${hash}`, text.includes('黄国泰') && text.includes('2488731102@qq.com') && (hash !== '#about-the-creator' || text.includes('Veiko_9029')) && forbiddenIdentity.every((value) => !text.includes(value)))
+    record(`canonical identity ${hash}`, text.includes('黄先生') && text.includes('2488731102@qq.com') && (hash !== '#about-the-creator' || text.includes('Veiko_9029')) && forbiddenIdentity.every((value) => !text.includes(value)))
     if (hash === '#professional-profile') {
       record('D10.02 verified Professional Profile data',
         text.includes('所在地')
@@ -217,6 +224,46 @@ try {
     }
   }
   await identityContext.close()
+
+  const keyboardContext = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  for (const id of ['character-sheets', 'selected-works', 'additional-designs', 'professional-profile', 'about-the-creator']) {
+    const keyboardPage = await keyboardContext.newPage()
+    await keyboardPage.goto(`${baseUrl}/#contents`, { waitUntil: 'networkidle' })
+    const entry = keyboardPage.locator(`.marlsa-directory-nav a[href="#${id}"]`)
+    await entry.focus()
+    await keyboardPage.keyboard.press('Enter')
+    await waitForRoute(keyboardPage, id)
+    const focusedChapter = await keyboardPage.evaluate(() => document.activeElement?.id)
+    await keyboardPage.keyboard.press('Tab')
+    const staysInChapter = await keyboardPage.evaluate((targetId) => {
+      const chapter = document.getElementById(targetId)
+      return chapter.contains(document.activeElement) || Boolean(chapter.nextElementSibling?.matches('.marlsa-chapter-return') && chapter.nextElementSibling.contains(document.activeElement))
+    }, id)
+    record(`keyboard focus follows directory link #${id}`, focusedChapter === id && staysInChapter, { focusedChapter, staysInChapter })
+    await keyboardPage.close()
+  }
+
+  const viewerPage = await keyboardContext.newPage()
+  await viewerPage.goto(`${baseUrl}/#portrait-studies`, { waitUntil: 'networkidle' })
+  const viewerTrigger = viewerPage.locator('.marlsa-portrait-lead a')
+  await viewerTrigger.focus()
+  const originalScroll = await viewerPage.evaluate(() => window.scrollY)
+  await viewerPage.keyboard.press('Enter')
+  const artworkDialog = viewerPage.getByRole('dialog')
+  const viewerImage = artworkDialog.locator('img')
+  await viewerImage.waitFor()
+  const fittedWidth = await viewerImage.evaluate((image) => image.width)
+  await artworkDialog.getByRole('button', { name: '放大', exact: true }).click()
+  const expandedWidth = await viewerImage.evaluate((image) => image.width)
+  record('artwork viewer zoom', expandedWidth > fittedWidth, { expandedWidth, fittedWidth })
+  await artworkDialog.getByRole('button', { name: '下一张' }).click()
+  record('artwork viewer advances to the next original', await artworkDialog.getByRole('heading', { name: '白发肖像' }).isVisible())
+  await viewerPage.keyboard.press('Escape')
+  await artworkDialog.waitFor({ state: 'hidden' })
+  const viewerRestored = await viewerTrigger.evaluate((trigger, scroll) =>
+    document.activeElement === trigger && Math.abs(window.scrollY - scroll) < 3 && location.hash === '#portrait-studies', originalScroll)
+  record('artwork viewer restores focus and reading position', viewerRestored)
+  await keyboardContext.close()
 
   const lazyContext = await browser.newContext({ viewport: { width: 1440, height: 900 } })
   const lazyPage = await lazyContext.newPage()

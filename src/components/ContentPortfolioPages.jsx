@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
+import { signalDetails } from '../data/marlsaSignalDetails.js'
 import {
   additionalCharacterDesigns,
   characterSheets,
@@ -12,7 +13,7 @@ import {
   initD06Page06SecondaryMotion,
   initD06Page07Motion,
 } from '../motion/innerPagesMotion.js'
-import { performanceImageAttrs } from './PerformancePicture.jsx'
+import { PerformancePicture, performanceImageAttrs, performanceKeyForAsset, performanceWidthsForAsset } from './PerformancePicture.jsx'
 
 const CONTENT_ALT = Object.freeze({
   'sheet-01': '黑蓝配色短发角色正面、侧面、背面三视图设定',
@@ -54,47 +55,63 @@ function ContentPageMeta({ number, label }) {
   return <div className="page-meta content-page-meta"><span>{label}</span><b>{number}</b></div>
 }
 
-function D06AssetFigure({ asset, className, index, label = asset.label, critical = false, linkLabel = 'VIEW FULL SHEET', onSelect = null }) {
+function D06AssetFigure({ asset, className, index, label = asset.label, critical = false, linkLabel = 'VIEW FULL SHEET', onSelect = null, website = false, linkRef = null }) {
   const artwork = <img
     {...imageAttrs(asset)}
     alt={assetAlt(asset)}
-    loading="eager"
+    loading={website ? 'lazy' : 'eager'}
     decoding="async"
     className={critical ? 'd06-critical-art' : undefined}
   />
 
   return <figure className={`d06-asset ${className}`.trim()}>
-    {onSelect ? <button
+    {onSelect && !website ? <button
       type="button"
       className="d06-sheet-select"
       onClick={onSelect}
-      aria-label={`放大查看 ${label}`}
+      aria-label={`设为主图 ${label}`}
     >{artwork}</button> : artwork}
     <figcaption>
       <span><b>{String(index).padStart(2, '0')}</b>{label}</span>
-      {onSelect ? <button type="button" onClick={onSelect} aria-label={`放大查看 ${label}`}>VIEW FULL SHEET</button> : null}
-      {!onSelect && linkLabel ? <a href={asset.src} target="_blank" rel="noreferrer">{linkLabel}</a> : null}
+      {onSelect ? <button type="button" onClick={onSelect} aria-label={`设为主图 ${label}`}>{website ? '设为主图' : 'SET AS MAIN'}</button> : null}
+      {!onSelect && linkLabel ? <a ref={linkRef} href={asset.src} data-artwork-viewer={website ? (critical ? 'sheets' : 'archive') : undefined} target="_blank" rel="noreferrer">{linkLabel}</a> : null}
     </figcaption>
   </figure>
 }
 
-function FullSheetFigure({ asset, index, className = '', characterSheet = false, linkLabel = 'VIEW FULL SHEET', normalizedFrame = false, pairedFrame = false }) {
-  const artwork = <img {...imageAttrs(asset)} alt={assetAlt(asset)} loading="lazy" decoding="async" />
+function FullSheetFigure({ asset, index, className = '', characterSheet = false, linkLabel = 'VIEW FULL SHEET', normalizedFrame = false, pairedFrame = false, website = false }) {
+  const artwork = website && characterSheet ? <PerformancePicture
+    sourceKey={performanceKeyForAsset(asset)}
+    widths={performanceWidthsForAsset(asset)}
+    fallback={asset.src}
+    sizes="(max-width: 720px) 90vw, 92vw"
+    {...getAssetDimensions(asset)}
+    alt={assetAlt(asset)}
+    loading="lazy"
+    decoding="async"
+  /> : <img {...imageAttrs(asset)} alt={assetAlt(asset)} loading="lazy" decoding="async" />
   const frameClassName = [pairedFrame ? 'paired-spread-frame' : '', normalizedFrame ? 'additional-normalized-frame' : ''].filter(Boolean).join(' ')
 
   return <figure className={`content-figure ${characterSheet ? 'sheet' : ''} ${className}`.trim()}>
     {frameClassName ? <div className={frameClassName}>{artwork}</div> : artwork}
     <figcaption>
       <span><b>{String(index).padStart(2, '0')}</b>{asset.label}</span>
-      {linkLabel ? <a href={asset.src} target="_blank" rel="noreferrer">{linkLabel}</a> : null}
+      {linkLabel ? <a href={asset.src} data-artwork-viewer={website ? (characterSheet ? 'sheets' : 'archive') : undefined} target="_blank" rel="noreferrer">{linkLabel}</a> : null}
     </figcaption>
   </figure>
 }
 
-export function CharacterSheets() {
+export function CharacterSheets({ website = false }) {
   const [activeSheetIndex, setActiveSheetIndex] = useState(0)
   const sectionRef = useRef(null)
+  const activeSheetLink = useRef(null)
+  const moveFocusToMain = useRef(false)
   useLayoutEffect(() => initD06Page04Motion(sectionRef.current), [])
+  useLayoutEffect(() => {
+    if (!moveFocusToMain.current) return
+    moveFocusToMain.current = false
+    activeSheetLink.current?.focus({ preventScroll: true })
+  }, [activeSheetIndex])
   const activeSheet = characterSheets[activeSheetIndex]
   const supportSheets = characterSheets
     .map((asset, index) => ({ asset, index }))
@@ -113,7 +130,9 @@ export function CharacterSheets() {
         index={activeSheetIndex + 1}
         className="d06-sheet-primary is-active"
         critical
-        linkLabel={null}
+        website={website}
+        linkLabel={website ? '放大查看' : null}
+        linkRef={activeSheetLink}
       />
       <div className="d06-sheet-supports">
         {supportSheets.map(({ asset, index }, slot) => <D06AssetFigure
@@ -121,7 +140,11 @@ export function CharacterSheets() {
           asset={asset}
           index={index + 1}
           className={`d06-sheet-support d06-sheet-support-${String.fromCharCode(97 + slot)}`}
-          onSelect={() => setActiveSheetIndex(index)}
+          website={website}
+          onSelect={(event) => {
+            moveFocusToMain.current = website && event.detail === 0
+            setActiveSheetIndex(index)
+          }}
         />)}
       </div>
       <p className="d06-sheet-order" aria-hidden="true"><span>FRONT</span><span>SIDE</span><span>BACK</span></p>
@@ -140,7 +163,7 @@ export function CharacterSheets() {
       </header>
 
       <div className="sheet-opening content-spread">
-        <FullSheetFigure asset={characterSheets[0]} index={1} className="sheet-main sheet-opening-art" characterSheet />
+        <FullSheetFigure asset={characterSheets[0]} index={1} className="sheet-main sheet-opening-art" characterSheet website={website} linkLabel={website ? '放大查看' : undefined} />
         <aside className="sheet-reading-note" aria-label="设定图阅读顺序">
           <b>01</b>
           <p>FRONT<br />SIDE<br />BACK</p>
@@ -150,8 +173,8 @@ export function CharacterSheets() {
       </div>
 
       <div className="sheet-comparison content-spread d03-paired-spread" aria-label="角色设定图对照">
-        <FullSheetFigure asset={characterSheets[1]} index={2} className="sheet-support sheet-comparison-a" characterSheet pairedFrame />
-        <FullSheetFigure asset={characterSheets[2]} index={3} className="sheet-support sheet-comparison-b" characterSheet pairedFrame />
+        <FullSheetFigure asset={characterSheets[1]} index={2} className="sheet-support sheet-comparison-a" characterSheet pairedFrame website={website} linkLabel={website ? '放大查看' : undefined} />
+        <FullSheetFigure asset={characterSheets[2]} index={3} className="sheet-support sheet-comparison-b" characterSheet pairedFrame website={website} linkLabel={website ? '放大查看' : undefined} />
       </div>
 
       <div className="sheet-closing content-spread">
@@ -159,7 +182,7 @@ export function CharacterSheets() {
           <span>FORM / SILHOUETTE</span>
           <b>04</b>
         </div>
-        <FullSheetFigure asset={characterSheets[3]} index={4} className="sheet-support sheet-closing-art" characterSheet />
+        <FullSheetFigure asset={characterSheets[3]} index={4} className="sheet-support sheet-closing-art" characterSheet website={website} linkLabel={website ? '放大查看' : undefined} />
       </div>
     </div>
     <ContentPageMeta number="04" label="CHARACTER SHEETS" />
@@ -172,14 +195,14 @@ export function CostumeDetail() {
   useLayoutEffect(() => initD06Page05Motion(sectionRef.current), [])
   const industrialDesign = additionalCharacterDesigns.find((item) => item.id === 'design-tianzi')
 
-  return <section ref={sectionRef} id="costume-detail" className="content-portfolio-page content-costume page d06-page05" data-page-family="detail-focus" data-d06-page="05">
+  return <section ref={sectionRef} id="costume-detail" className="content-portfolio-page content-costume page d06-page05" data-page-family="detail-focus" data-d06-page="05" aria-label={`${industrialDesign.titleZh} 服装与装备`}>
     <div className="d06-desktop-layout d06-costume-canvas d06-costume-single-canvas">
       <figure className="d06-costume-sheet d06-costume-sheet-single">
-        <img {...imageAttrs(industrialDesign)} alt={assetAlt(industrialDesign)} loading="eager" decoding="async" className="d06-critical-art" />
+        <img {...imageAttrs(industrialDesign)} sizes="92vw" alt={assetAlt(industrialDesign)} loading="eager" decoding="async" className="d06-critical-art" />
         <span className="d06-costume-copy-mask" aria-hidden="true">
           <i className="d06-costume-infinity">∞</i>
-          <strong>卡琳</strong>
-          <small>生态研究员</small>
+          <strong>{industrialDesign.titleZh}</strong>
+          <small>{industrialDesign.roleZh}</small>
         </span>
         <span className="d06-costume-keyword-mask" aria-hidden="true">
           <small>MARLSA / CHARACTER DATA</small>
@@ -215,6 +238,86 @@ export function CostumeDetail() {
       <FullSheetFigure asset={industrialDesign} index={1} className="costume-context" characterSheet linkLabel={null} />
     </div>
     <ContentPageMeta number="05" label="COSTUME DETAIL" />
+    </div>
+  </section>
+}
+
+export function MarlsaCostumeDetails() {
+  const industrialDesign = additionalCharacterDesigns.find((item) => item.id === 'design-tianzi')
+
+  return <section id="costume-detail" className="marlsa-signal-details" aria-labelledby="marlsa-signal-title" tabIndex={-1}>
+    <div className="marlsa-editorial-frame marlsa-signal-frame">
+      <header>
+        <p className="marlsa-editorial-label">05 / 服装与装备</p>
+        <h2 id="marlsa-signal-title">{industrialDesign.titleZh}</h2>
+        <p className="marlsa-signal-role">{industrialDesign.roleZh}</p>
+        <a className="marlsa-editorial-text-link" href={industrialDesign.src} data-artwork-viewer="signal" target="_blank" rel="noreferrer">查看完整设定 <span className="marlsa-link-arrow" aria-hidden="true">↗</span></a>
+      </header>
+      <div className="marlsa-signal-studies">
+        {signalDetails.map(({ image, src, title, alt }) => <figure key={image}>
+          <a className="marlsa-artwork-zoom-target" href={src} data-artwork-viewer="signal" aria-label={`放大${title}`} target="_blank" rel="noreferrer">
+            <img
+              src={src}
+              width="320"
+              height="512"
+              alt={alt}
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+          <figcaption>{title}</figcaption>
+        </figure>)}
+      </div>
+    </div>
+  </section>
+}
+
+export function MarlsaPortraitStudies() {
+  const [darkPortrait, lightPortrait] = portraitStudies
+  const [, redProfile, blueSky] = selectedWorks
+  const landscapeSizes = '(max-width: 680px) 44vw, (max-width: 720px) 310px, (max-width: 1600px) 19vw, 300px'
+  const supportingStudies = [
+    {
+      asset: lightPortrait,
+      label: 'WHITE PORTRAIT',
+      sizes: '(max-width: 680px) 90vw, (max-width: 720px) 620px, (max-width: 1600px) 40vw, 640px',
+    },
+    { asset: redProfile, label: 'RED PROFILE', sizes: landscapeSizes },
+    { asset: blueSky, label: 'BLUE SKY', sizes: landscapeSizes },
+  ]
+
+  return <section id="portrait-studies" className="marlsa-portrait-studies" aria-labelledby="marlsa-portrait-title" tabIndex={-1}>
+    <div className="marlsa-editorial-frame marlsa-portrait-frame">
+      <header className="marlsa-portrait-intro">
+        <div className="marlsa-portrait-meta">
+          <p className="marlsa-editorial-label" lang="en">06 / PORTRAIT STUDIES</p>
+          <a className="marlsa-editorial-text-link" href="#contents">作品目录 <span className="marlsa-link-arrow" aria-hidden="true">→</span></a>
+        </div>
+        <h2 id="marlsa-portrait-title" lang="en"><span>IDENTITY</span>{' '}<span>&amp; EXPRESSION</span></h2>
+        <p className="marlsa-portrait-description">从明暗、轮廓与视线观察角色的性格与表情。</p>
+      </header>
+
+      <figure className="marlsa-portrait-lead">
+        <a className="marlsa-artwork-zoom-target" href={darkPortrait.src} data-artwork-viewer="portraits" aria-label="放大 Saber 肖像" target="_blank" rel="noreferrer">
+          <img
+            {...imageAttrs(darkPortrait)}
+            sizes="(max-width: 480px) 90vw, (max-width: 720px) 420px, (max-width: 1600px) 30vw, 480px"
+            alt={assetAlt(darkPortrait)}
+            loading="eager"
+            decoding="async"
+          />
+        </a>
+        <figcaption lang="en"><span>01</span> SABER</figcaption>
+      </figure>
+
+      <div className="marlsa-portrait-support">
+        {supportingStudies.map(({ asset, label, sizes }, index) => <figure key={asset.id}>
+          <a className="marlsa-artwork-zoom-target" href={asset.src} data-artwork-viewer="portraits" aria-label={`放大 ${label}`} target="_blank" rel="noreferrer">
+            <img {...imageAttrs(asset)} sizes={sizes} alt={assetAlt(asset)} loading="lazy" decoding="async" />
+          </a>
+          <figcaption lang="en"><span>0{index + 2}</span> {label}</figcaption>
+        </figure>)}
+      </div>
     </div>
   </section>
 }
@@ -294,7 +397,9 @@ export function PortraitStudies() {
   </section>
 }
 
-export function SelectedWorks() {
+const presentationDescription = '这张角色展示整合了全身造型、配色与服装细节。'
+
+export function SelectedWorks({ website = false }) {
   const [principal] = selectedWorks
   const sectionRef = useRef(null)
   useLayoutEffect(() => initD06Page06SecondaryMotion(sectionRef.current), [])
@@ -305,11 +410,15 @@ export function SelectedWorks() {
       <header className="d06-presentation-heading">
         <span>06B / PRESENTATION STUDY</span>
         <h2>CHARACTER<br /><b>PRESENTATION</b></h2>
-        <p>CHARACTER PRESENTATION</p>
+        {website
+          ? <p className="marlsa-presentation-description">{presentationDescription}</p>
+          : <p>CHARACTER PRESENTATION</p>}
       </header>
       <figure className="d06-presentation-art">
-        <img {...imageAttrs(principal)} alt={assetAlt(principal)} loading="eager" decoding="async" className="d06-critical-art" />
-        <figcaption>CHARACTER PRESENTATION</figcaption>
+        <img {...imageAttrs(principal)} alt={assetAlt(principal)} loading={website ? 'lazy' : 'eager'} decoding="async" className="d06-critical-art" />
+        <figcaption>{website
+          ? <a className="marlsa-artwork-link" href={principal.src} data-artwork-viewer="presentation" target="_blank" rel="noreferrer">放大查看 <span aria-hidden="true">↗</span></a>
+          : 'CHARACTER PRESENTATION'}</figcaption>
       </figure>
       <i className="d06-presentation-rule" aria-hidden="true" />
       <span className="d06-presentation-index" aria-hidden="true">06</span>
@@ -320,19 +429,19 @@ export function SelectedWorks() {
       <header className="presentation-intro" aria-labelledby="presentation-title">
         <span>06B / PRESENTATION STUDY</span>
         <h2 id="presentation-title">CHARACTER<br />PRESENTATION</h2>
-        <p>完整全身造型与配色信息集中呈现，作为肖像研究后的角色展示。</p>
+        <p>{website ? presentationDescription : '完整全身造型与配色信息集中呈现，作为肖像研究后的角色展示。'}</p>
         <i aria-hidden="true" />
       </header>
         <figure className="content-figure selected-primary selected-presentation">
           <img {...imageAttrs(principal)} alt={assetAlt(principal)} loading="lazy" decoding="async" />
-          <figcaption><span>CHARACTER PRESENTATION</span></figcaption>
+          <figcaption><span>CHARACTER PRESENTATION</span>{website && <a className="marlsa-artwork-link" href={principal.src} data-artwork-viewer="presentation" target="_blank" rel="noreferrer">放大查看 <span aria-hidden="true">↗</span></a>}</figcaption>
         </figure>
     </div>
     </div>
   </section>
 }
 
-export function AdditionalCharacterDesigns() {
+export function AdditionalCharacterDesigns({ website = false }) {
   const [designOne, designTwo, designThree] = additionalCharacterDesigns
   const sectionRef = useRef(null)
   useLayoutEffect(() => initD06Page07Motion(sectionRef.current), [])
@@ -344,9 +453,9 @@ export function AdditionalCharacterDesigns() {
         <span>07 / FINAL DESIGN EVIDENCE</span>
         <h2>CHARACTER DESIGN<br /><b>ARCHIVE</b></h2>
       </header>
-      <D06AssetFigure asset={designOne} index={1} className="d06-archive-support d06-archive-support-a" />
-      <D06AssetFigure asset={designTwo} index={2} className="d06-archive-support d06-archive-support-b" />
-      <D06AssetFigure asset={designThree} index={3} className="d06-archive-support d06-archive-support-c" />
+      <D06AssetFigure asset={designOne} index={1} className="d06-archive-support d06-archive-support-a" website={website} linkLabel={website ? '放大查看' : undefined} />
+      <D06AssetFigure asset={designTwo} index={2} className="d06-archive-support d06-archive-support-b" website={website} linkLabel={website ? '放大查看' : undefined} />
+      <D06AssetFigure asset={designThree} index={3} className="d06-archive-support d06-archive-support-c" website={website} linkLabel={website ? '放大查看' : undefined} />
       <p className="d06-archive-outro">END OF SELECTED WORKS</p>
       <i className="d06-archive-axis" aria-hidden="true" />
     </div>
@@ -360,12 +469,12 @@ export function AdditionalCharacterDesigns() {
       </header>
 
       <div className="additional-band additional-band-a content-spread d03-paired-spread">
-        <FullSheetFigure asset={designOne} index={1} className="additional-item additional-major" normalizedFrame pairedFrame />
-        <FullSheetFigure asset={designTwo} index={2} className="additional-item additional-minor" normalizedFrame pairedFrame />
+        <FullSheetFigure asset={designOne} index={1} className="additional-item additional-major" normalizedFrame={!website} pairedFrame website={website} linkLabel={website ? '放大查看' : undefined} />
+        <FullSheetFigure asset={designTwo} index={2} className="additional-item additional-minor" normalizedFrame={!website} pairedFrame website={website} linkLabel={website ? '放大查看' : undefined} />
       </div>
 
       <div className="additional-band additional-band-b additional-band-single content-spread d03-paired-spread">
-        <FullSheetFigure asset={designThree} index={3} className="additional-item additional-major" pairedFrame />
+        <FullSheetFigure asset={designThree} index={3} className="additional-item additional-major" pairedFrame website={website} linkLabel={website ? '放大查看' : undefined} />
       </div>
 
       <footer className="additional-outro" aria-label="内容章节结束">

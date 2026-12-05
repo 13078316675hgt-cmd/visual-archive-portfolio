@@ -1,8 +1,8 @@
 #about-the-creator.marlsa-ending {
-  --ending-blue: #1454e8;
+  --ending-blue: var(--marlsa-accent);
   position: relative; isolation: isolate; overflow: hidden;
   width: 100%; height: 100svh; min-height: 760px; margin: 0; padding: 0;
-  color: #242a31; background: radial-gradient(ellipse at 20% 20%, #fff, transparent 62%), #f9faf9;
+  color: var(--marlsa-type); background: radial-gradient(ellipse at 20% 20%, var(--marlsa-mount), transparent 62%), var(--marlsa-paper);
   font-family: Inter, 'Microsoft YaHei', sans-serif;
 }
 .marlsa-ending *, .marlsa-ending *::before, .marlsa-ending *::after { box-sizing: border-box; }
@@ -14,7 +14,7 @@
   mask-image: linear-gradient(#000 0%, #000 55%, rgba(0,0,0,.75) 64%, transparent 79%);
   -webkit-mask-image: linear-gradient(#000 0%, #000 55%, rgba(0,0,0,.75) 64%, transparent 79%);
 }
-.marlsa-ending-stage::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 18% 24%, #fafbf9 0%, rgba(250,251,249,.93) 13%, transparent 43%); }
+.marlsa-ending-stage::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 18% 24%, var(--marlsa-paper) 0% 13%, transparent 43%); }
 .marlsa-ending-registration { fill: none; stroke: #1454e8; stroke-width: .7; opacity: .2; }
 .marlsa-ending-diagnostics { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; color: var(--ending-blue); }
 .marlsa-ending-reticle { position: absolute; width: 31px; height: 31px; border: 1px solid rgba(20,84,232,.34); animation: ending-reticle-drift 7s ease-in-out infinite alternate; }
@@ -47,9 +47,8 @@
 .marlsa-ending-coordinate i { display: block; width: 20px; height: 20px; margin: 15px 0; border-top: 1px solid var(--ending-blue); border-right: 1px solid var(--ending-blue); }
 .marlsa-ending-profile-window {
   position: absolute; z-index: 4; top: 17.7%; right: 5.8%; width: min(31.5%, 470px);
-  border: 1px solid rgba(81,101,130,.62); background: rgba(249,251,252,.87);
+  border: 1px solid rgba(81,101,130,.62); background: rgba(252,253,254,.96);
   box-shadow: 9px 11px 0 rgba(65,93,132,.07), 0 22px 60px rgba(55,78,105,.08);
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
 }
 .marlsa-ending-profile-window::before, .marlsa-ending-profile-window::after { content: ''; position: absolute; width: 14px; height: 14px; pointer-events: none; }
 .marlsa-ending-profile-window::before { left: -5px; bottom: -5px; border-left: 2px solid var(--ending-blue); border-bottom: 2px solid var(--ending-blue); }

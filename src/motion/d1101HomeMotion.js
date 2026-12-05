@@ -45,6 +45,10 @@ export function initD1101HomeMotion(root, { reducedMotion = false } = {}) {
   ].filter(Boolean)
   let timeline
   let play
+  const startOcean = () => {
+    root.dataset.d1101Ocean = 'active'
+    window.dispatchEvent(new CustomEvent('portfolio:home-ocean-start'))
+  }
 
   const context = gsap.context(() => {
     play = () => {
@@ -52,6 +56,7 @@ export function initD1101HomeMotion(root, { reducedMotion = false } = {}) {
       gsap.killTweensOf(animated)
       gsap.killTweensOf(entryVisualState)
       entryVisualState.resolve = 0
+      delete root.dataset.d1101Ocean
       root.dataset.d1101Opening = 'armed'
       window.dispatchEvent(new CustomEvent('portfolio:home-opening-start'))
 
@@ -84,6 +89,7 @@ export function initD1101HomeMotion(root, { reducedMotion = false } = {}) {
         onComplete: () => {
           gsap.set(animated.filter((node) => node !== entry), { clearProps: 'transform,opacity,visibility,willChange,strokeDashoffset' })
           gsap.set(entry, { display: 'none', clearProps: 'transform,opacity,visibility,willChange,backgroundColor' })
+          delete root.dataset.d1101Ocean
           root.dataset.d1101Opening = 'complete'
           window.dispatchEvent(new CustomEvent('portfolio:home-opening-complete'))
         },
@@ -104,6 +110,7 @@ export function initD1101HomeMotion(root, { reducedMotion = false } = {}) {
         .to(splash, { autoAlpha: 1, yPercent: 0, duration: 1.25, ease: 'sine.inOut' }, .55)
         .to(prelude, { autoAlpha: 0, y: -8, duration: 1.05, ease: 'sine.inOut' }, 1.8)
         // 3. The real water follows the guide waves without a cut or white flash.
+        .call(startOcean, [], 1.26)
         .to(ocean, { yPercent: 0, duration: 2.65, ease: 'sine.inOut' }, 1.4)
         .to(splash, { autoAlpha: 0, duration: 1.25, ease: 'sine.out' }, 2.55)
         .to(bubbles, {
@@ -144,12 +151,20 @@ export function initD1101HomeMotion(root, { reducedMotion = false } = {}) {
     }
   }, root)
 
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting && root.dataset.d1101Opening === 'armed') {
+      timeline?.progress(1)
+    }
+  })
+  observer.observe(root)
   window.addEventListener('portfolio:home-enter', play)
 
   return () => {
+    observer.disconnect()
     window.removeEventListener('portfolio:home-enter', play)
     timeline?.kill()
     context.revert()
+    delete root.dataset.d1101Ocean
     delete root.dataset.d1101Opening
   }
 }

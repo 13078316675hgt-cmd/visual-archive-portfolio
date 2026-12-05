@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react'
+import React, { useId, useLayoutEffect, useRef } from 'react'
 import d1001DirectoryCards from '../data/d1001DirectoryConfig.js'
 import resumeContent from '../data/resumeContent.js'
 import softwareLogoAssets from '../data/softwareLogoAssets.js'
@@ -38,6 +38,8 @@ function RegistrationCorners() {
 }
 
 function DirectorySymbol({ type }) {
+  const bustPattern = useId()
+
   if (type === 'signal') {
     return <svg viewBox="0 0 120 120" aria-hidden="true">
       <RegistrationCorners />
@@ -51,12 +53,12 @@ function DirectorySymbol({ type }) {
   if (type === 'bust') {
     return <svg viewBox="0 0 120 120" aria-hidden="true">
       <defs>
-        <pattern id="d1001-bust-dots" width="4" height="4" patternUnits="userSpaceOnUse">
+        <pattern id={bustPattern} width="4" height="4" patternUnits="userSpaceOnUse">
           <circle cx="1.2" cy="1.2" r="1.05" fill="currentColor" />
         </pattern>
       </defs>
       <path className="d1001-symbol-blue" d="M19 74A49 49 0 0 1 77 21M91 30A48 48 0 0 1 82 96" />
-      <path fill="url(#d1001-bust-dots)" d="M67 20c-12 0-21 7-23 18-2 8 1 14 5 18l-8 8 10 2c1 8 6 14 14 17l-3 10c-14 3-25 10-32 18h67c-6-10-15-17-27-21l-1-11c8-4 13-11 14-20l8-5-7-5c1-17-6-27-17-29Z" />
+      <path fill={`url(#${bustPattern})`} d="M67 20c-12 0-21 7-23 18-2 8 1 14 5 18l-8 8 10 2c1 8 6 14 14 17l-3 10c-14 3-25 10-32 18h67c-6-10-15-17-27-21l-1-11c8-4 13-11 14-20l8-5-7-5c1-17-6-27-17-29Z" />
       <path d="M48 34c7-9 15-13 26-12M47 50h18M49 62c5 2 10 1 14-2M69 79c-4 2-8 3-13 2" />
       <path className="d1001-symbol-blue" d="M90 20v16M82 28h16" />
       <path d="M18 91v10M13 96h10M96 68v10M91 73h10" />
@@ -102,6 +104,27 @@ function DirectorySymbol({ type }) {
     </svg>
   }
 
+  if (type === 'costume') {
+    return <svg viewBox="0 0 120 120" aria-hidden="true">
+      <RegistrationCorners />
+      <path className="d1001-symbol-faint" d="M52 18v83M26 62h71" />
+      <path className="d1001-symbol-black-fill" d="m34 34 10-8 9 10 9-10 10 8-8 22 8 35H34l8-35z" />
+      <path className="d1001-symbol-white" d="m43 35 19 40M40 72h24" />
+      <path className="d1001-symbol-blue" d="M86 34v54m-6-46h12m-12 36h12m-9 10h6" />
+      <path className="d1001-symbol-blue-fill" d="m86 22 5 8-5 8-5-8z" />
+    </svg>
+  }
+
+  if (type === 'portrait') {
+    return <svg viewBox="0 0 120 120" aria-hidden="true">
+      <RegistrationCorners />
+      <path className="d1001-symbol-faint" d="M18 54h85M60 16v87" />
+      <path className="d1001-symbol-black-fill" d="M59 25c-15 0-26 11-26 26 0 11 4 19 12 24v11L31 96h51L65 84v-9h12l3-15 9-5-10-10c-3-13-10-20-20-20z" />
+      <path className="d1001-symbol-blue" d="M60 54h37m-6-6v12M24 66a42 42 0 0 1 25-43" />
+      <path className="d1001-symbol-white" d="M57 54h14" />
+    </svg>
+  }
+
   return <svg viewBox="0 0 120 120" aria-hidden="true">
     <circle className="d1001-symbol-blue" cx="60" cy="50" r="25" />
     <circle className="d1001-symbol-blue" cx="60" cy="50" r="15" />
@@ -113,7 +136,7 @@ function DirectorySymbol({ type }) {
 export function D1001Directory() {
   const ref = useD1001Motion()
 
-  return <section ref={ref} id="contents" className="page d1001-directory" aria-labelledby="d1001-directory-title">
+  return <section ref={ref} id="contents" className="page d1001-directory" aria-labelledby="d1001-directory-title" tabIndex={-1}>
     <div className="d1001-directory-canvas">
       <a className="d1001-directory-brand d1001-reveal-header" href="#title" aria-label="Return to portfolio home">
         <ArchiveMark />
@@ -131,7 +154,7 @@ export function D1001Directory() {
 
       <div className="d1001-directory-projects d1001-reveal-meta">
         <h3><i aria-hidden="true" /> SELECTED WORKS</h3>
-        <b>2019 — 2024</b>
+        <b>{resumeContent.website.workPeriod}</b>
         <p lang="zh-CN">整理思绪，记录灵感。<br />用视觉语言，探索无限可能。</p>
       </div>
 
@@ -162,7 +185,7 @@ export function D1001Directory() {
       </nav>
       <p className="d1001-directory-scroll d1001-reveal-meta">SCROLL <i aria-hidden="true" /></p>
       <p className="d1001-directory-index d1001-reveal-meta"><b>00</b><i aria-hidden="true" /> / DIRECTORY</p>
-      <p className="d1001-directory-total d1001-reveal-meta">03 / 08 <i aria-hidden="true" /></p>
+      <p className="d1001-directory-total d1001-reveal-meta">{String(d1001DirectoryCards.length).padStart(2, '0')} CHAPTERS <i aria-hidden="true" /></p>
     </div>
   </section>
 }

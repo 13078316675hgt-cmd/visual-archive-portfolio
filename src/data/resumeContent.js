@@ -1,10 +1,11 @@
 export const resumeContent = Object.freeze({
   identity: {
-    name: '黄国泰',
+    name: '黄先生',
     title: 'CHARACTER CONCEPT ARTIST',
     titleZh: '角色概念设计师',
   },
   website: {
+    workPeriod: '2019 — 至今',
     profile:
       '角色概念设计师，具有手游角色设定与商业视觉项目经验，专注日系二次元角色、工业科幻设定、游戏立绘及生产型三视图。能够根据世界观、角色身份和策划需求完成视觉方向分析、造型探索、服装道具设计、配色、立绘细化及设定整理，重视角色辨识度、结构逻辑与项目落地。',
     facts: {

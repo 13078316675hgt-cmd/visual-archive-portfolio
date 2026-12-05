@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef } from 'react'
 import { initD0919DirectoryMotion, initD0919Page01Motion } from '../motion/d0919Motion.js'
 import { PerformancePicture } from './PerformancePicture.jsx'
+import { marlsaFeaturedWorks } from '../data/marlsaFeaturedWorks.js'
 
 const base = import.meta.env.BASE_URL
 const directoryAsset = (filename) => `${base}assets/d09-19-directory/${filename}`
@@ -366,8 +367,8 @@ export function D0919Page01() {
     <div className="d0919-page01-canvas">
       <Page01Brand />
       <nav className="d0919-page01-topnav" aria-label="Key visual navigation">
-        <span className="d0919-page01-nav-label" aria-hidden="true"><i>‹</i> PREV</span>
-        <span className="d0919-page01-nav-label" aria-hidden="true">NEXT <i>›</i></span>
+        <a className="d0919-page01-nav-label" href="#contents">INDEX</a>
+        <a className="d0919-page01-nav-label" href="#key-visual-02">NEXT <i aria-hidden="true">›</i></a>
         <a className="d0919-page01-grid-link" href="#contents" aria-label="Back to directory">
           {Array.from({ length: 9 }, (_, index) => <i key={index} />)}
         </a>
@@ -433,9 +434,11 @@ export function D0919Page01() {
       </div>
 
       <nav className="d0919-page01-bottom" aria-label="Selected work pages">
-        <a className="is-current" href="#key-visual-01"><b>01</b><span>DRAGON OATH<small>BETWEEN THE ACTS</small></span></a>
-        <a href="#key-visual-02"><b>02</b><span>SILENT VOYAGE<small>UNKNOWN SEAS</small></span></a>
-        <a href="#key-visual-03"><b>03</b><span>ECHOES OF VALOR<small>LAST STAND</small></span></a>
+        {marlsaFeaturedWorks.map(({ number, title, category, href }, index) =>
+          <a className={index === 0 ? 'is-current' : undefined} aria-current={index === 0 ? 'location' : undefined} href={href} key={href}>
+            <b>{number}</b><span>{title.toUpperCase()}<small>{category}</small></span>
+          </a>,
+        )}
         <a className="d0919-page01-directory-link" href="#contents">DIRECTORY / INDEX</a>
       </nav>
     </div>

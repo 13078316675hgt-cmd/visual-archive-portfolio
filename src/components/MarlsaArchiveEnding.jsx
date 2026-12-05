@@ -136,12 +136,16 @@ export default function MarlsaArchiveEnding() {
     </div>
     <div className="marlsa-ending-topline">
       <span>THE NEXT CHAPTER</span>
-      <a href="#title">BACK TO TOP <span aria-hidden="true">↗</span></a>
+      <nav aria-label="页尾导航">
+        <a href="#contents">作品目录</a>
+        <a href="#title">BACK TO TOP <span aria-hidden="true">↗</span></a>
+      </nav>
     </div>
     <header className="marlsa-ending-heading">
       <p><i aria-hidden="true" /> PERSONAL VISUAL ARCHIVE <span>/ MARLSA</span></p>
       <h2 id="marlsa-ending-title">LET’S TALK</h2>
       <div><strong>{identity.name}</strong><i aria-hidden="true" /><span>{identity.title}</span></div>
+      <a href={`mailto:${contact.email}`} className="marlsa-editorial-button marlsa-ending-email-action">发送邮件 <span aria-hidden="true">↗</span></a>
     </header>
     <div className="marlsa-ending-coordinate" aria-hidden="true">M / A<i />FRAGMENTS OF<br />IMAGINATION</div>
     <aside className="marlsa-ending-profile-window" aria-label="个人资料窗口">
@@ -180,6 +184,6 @@ export default function MarlsaArchiveEnding() {
         <p><span>微信 / WECHAT</span><strong>{contact.wechat}</strong></p>
       </address>
     </div>
-    <footer className="marlsa-ending-footer"><span>MARLSA / HUANG GUOTAI</span><span>END OF ARCHIVE <i aria-hidden="true" /></span></footer>
+    <footer className="marlsa-ending-footer"><span>MARLSA / {identity.name}</span><span>END OF ARCHIVE <i aria-hidden="true" /></span></footer>
   </section>
 }

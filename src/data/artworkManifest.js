@@ -7,13 +7,15 @@ const directory = `${appBase}assets/directory/`
 
 const buildSrcSet = (entries) => entries.map(([filename, width]) => `${web}${filename} ${width}w`).join(', ')
 
-const asset = ({ id, filename, resolution, alt, label, ratio = 'portrait', src, srcSet, sizes }) => ({
+const asset = ({ id, filename, resolution, alt, label, titleZh, roleZh, ratio = 'portrait', src, srcSet, sizes }) => ({
   id,
   src: src || `${approved}${filename}`,
   filename,
   resolution,
   alt,
   label,
+  titleZh,
+  roleZh,
   ratio,
   srcSet,
   sizes,
@@ -299,6 +301,8 @@ export const additionalCharacterDesigns = [
     id: 'design-tianzi',
     filename: 'web/character-design-tianzi-1536.webp',
     resolution: '1536 x 1024',
+    titleZh: '信号 02',
+    roleZh: '模块化工业操作员',
     alt: '黑白荧光绿配色工业女性角色正面侧面背面三视图与武器设定',
     label: 'INDUSTRIAL WOMAN / CHARACTER DESIGN',
     ratio: 'landscape',

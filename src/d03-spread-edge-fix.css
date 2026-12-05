@@ -29,7 +29,8 @@
 /* Reserve the two non-paired sheet plates before lazy decoding. Their final
    rendered geometry is unchanged, but later deep links no longer drift when
    these preceding images finish loading. */
-.content-sheets .sheet-opening-art > img {
+.content-sheets .sheet-opening-art > img,
+.content-sheets .sheet-opening-art picture > img {
   width: 100% !important;
   height: auto !important;
   aspect-ratio: 1536 / 1024;

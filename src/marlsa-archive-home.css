@@ -1,17 +1,17 @@
 .marlsa-archive-home {
-  --marlsa-blue: #1454e8;
+  --marlsa-blue: var(--marlsa-accent);
   --marlsa-blue-deep: #082d89;
   --marlsa-cyan: #5fe5ff;
-  --marlsa-ink: #242a31;
+  --marlsa-ink: var(--marlsa-type);
   position: relative;
   min-height: 100svh;
   overflow: hidden;
   isolation: isolate;
   color: var(--marlsa-ink);
-  background: radial-gradient(ellipse at 20% 28%, #fff, transparent 62%), #f9faf9;
+  background: radial-gradient(ellipse at 20% 28%, var(--marlsa-mount), transparent 62%), var(--marlsa-paper);
 }
 
-#title.d1101-homepage-locked.marlsa-archive-home { background-color: #f9faf9; }
+#title.d1101-homepage-locked.marlsa-archive-home { background-color: var(--marlsa-paper); }
 .marlsa-archive-home *, .marlsa-archive-home *::before, .marlsa-archive-home *::after { box-sizing: border-box; }
 .marlsa-archive-home::after {
   content: '';
@@ -33,7 +33,7 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 53%, rgba(0,0,0,.8) 62%, rgba(0,0,0,.13) 76%, transparent 87%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 53%, rgba(0,0,0,.8) 62%, rgba(0,0,0,.13) 76%, transparent 87%);
 }
-.marlsa-memory-stage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to left, rgba(249,250,249,.94), transparent 18%); }
+.marlsa-memory-stage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to left, var(--marlsa-paper), transparent 18%); }
 .marlsa-memory-registration { fill: none; stroke: #5c6670; stroke-width: .6; opacity: .58; }
 .marlsa-memory-registration .marlsa-memory-diagonal { stroke: var(--marlsa-blue); opacity: .3; }
 .marlsa-memory-registration .marlsa-memory-targets { stroke-width: 1.2; animation: marlsa-target-signal 3s ease-in-out infinite alternate; }
@@ -162,8 +162,11 @@
 }
 
 @media (max-width: 600px) {
+  .marlsa-memory-topline { top: 12px; }
   .marlsa-memory-topline > a { font-size: 11px; }
-  .marlsa-memory-topline nav { max-width: 190px; justify-content: flex-end; flex-wrap: wrap; row-gap: 5px; font-size: 6px; }
+  .marlsa-memory-topline nav { gap: 0; font-size: 8px; }
+  .marlsa-memory-topline nav a { display: grid; min-width: 44px; min-height: 44px; padding-inline: 3px; place-items: center; }
+  .marlsa-memory-topline nav a::after { bottom: 8px; }
   .marlsa-memory-heading { top: 16%; }
   .marlsa-memory-heading p { font-size: 8px; }
   .marlsa-memory-heading-line { gap: 12px; }
@@ -176,6 +179,12 @@
   .marlsa-memory-caption p { font-size: 9px; line-height: 1.55; }
   .marlsa-memory-bottom-mark span:last-child { display: none; }
   .marlsa-entry-bridge span { right: 6%; bottom: 11%; font-size: 6px; }
+}
+
+@media (max-width: 360px) {
+  .marlsa-memory-topline { flex-wrap: wrap; }
+  .marlsa-memory-topline > a { width: 100%; }
+  .marlsa-memory-topline nav { margin-left: auto; }
 }
 
 @media (max-height: 620px) and (min-width: 701px) {

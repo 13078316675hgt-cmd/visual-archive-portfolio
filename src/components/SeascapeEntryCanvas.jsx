@@ -328,13 +328,16 @@ export default function SeascapeEntryCanvas() {
     let active = false
     let elapsed = 0
     let previous = null
+    let lastDraw = -Infinity
     let cssWidth = 1
     let cssHeight = 1
+    let framebufferDirty = true
     let renderQuality = window.innerWidth <= 760 ? .58 : .52
     let frameWindowStarted = 0
     let frameWindowTotal = 0
     let frameWindowCount = 0
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const drawInterval = 1000 / 72 - 1
 
     const resizeFramebuffer = () => {
       // Use layout dimensions; entrance transforms must never reallocate the framebuffer.
@@ -348,12 +351,13 @@ export default function SeascapeEntryCanvas() {
       gl.viewport(0, 0, width, height)
       gl.uniform2f(cssSize, cssWidth, cssHeight)
       canvas.dataset.renderScale = renderQuality.toFixed(2)
+      framebufferDirty = false
     }
 
     const resize = () => {
       cssWidth = Math.max(1, canvas.clientWidth)
       cssHeight = Math.max(1, canvas.clientHeight)
-      resizeFramebuffer()
+      framebufferDirty = true
     }
 
     const tuneFramebuffer = (delta, now) => {
@@ -372,7 +376,7 @@ export default function SeascapeEntryCanvas() {
       // resolution again creates load oscillation and changes the print sampling.
       if (Math.abs(next - renderQuality) >= .015) {
         renderQuality = next
-        resizeFramebuffer()
+        framebufferDirty = true
       }
       frameWindowStarted = now
       frameWindowTotal = 0
@@ -381,26 +385,30 @@ export default function SeascapeEntryCanvas() {
 
     const draw = (now) => {
       if (!active || document.hidden || reduced.matches) { previous = null; return }
+      frame = window.requestAnimationFrame(draw)
+      if (!framebufferDirty && now - lastDraw < drawInterval) return
       const delta = previous === null ? 16.67 : now - previous
       elapsed += Math.min(delta, 50)
       previous = now
+      lastDraw = now
       // Resizing clears the WebGL drawing buffer. Always do it BEFORE drawing,
       // so the browser never composites a newly cleared, transparent frame.
       tuneFramebuffer(delta, now)
+      if (framebufferDirty) resizeFramebuffer()
       gl.useProgram(program)
       gl.uniform3f(resolution, canvas.width, canvas.height, 1)
       gl.uniform1f(time, elapsed * .001)
       gl.uniform4f(mouse, 0, 0, 0, 0)
       gl.uniform1f(resolve, entryVisualState.resolve)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
-      canvas.dataset.running = 'true'
-      frame = window.requestAnimationFrame(draw)
+      if (canvas.dataset.running !== 'true') canvas.dataset.running = 'true'
     }
 
     const restart = () => {
       window.cancelAnimationFrame(frame)
       elapsed = 0
       previous = null
+      lastDraw = -Infinity
       frameWindowStarted = 0
       frameWindowTotal = 0
       frameWindowCount = 0
@@ -416,7 +424,7 @@ export default function SeascapeEntryCanvas() {
 
     const observer = new ResizeObserver(resize)
     observer.observe(canvas)
-    window.addEventListener('portfolio:home-opening-start', restart)
+    window.addEventListener('portfolio:home-ocean-start', restart)
     window.addEventListener('portfolio:home-opening-complete', stop)
     document.addEventListener('visibilitychange', sync)
     reduced.addEventListener('change', sync)
@@ -432,12 +440,12 @@ export default function SeascapeEntryCanvas() {
     gl.uniform1f(resolve, 0)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
     resize()
-    if (canvas.closest('#title')?.dataset.d1101Opening === 'armed') restart()
+    if (canvas.closest('#title')?.dataset.d1101Ocean === 'active') restart()
 
     return () => {
       active = false
       window.cancelAnimationFrame(frame)
-      window.removeEventListener('portfolio:home-opening-start', restart)
+      window.removeEventListener('portfolio:home-ocean-start', restart)
       window.removeEventListener('portfolio:home-opening-complete', stop)
       document.removeEventListener('visibilitychange', sync)
       reduced.removeEventListener('change', sync)
