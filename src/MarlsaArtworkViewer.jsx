@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react'
 import { additionalCharacterDesigns, characterSheets, portraitStudies, selectedWorks } from './data/artworkManifest.js'
 import { marlsaFeaturedWorks } from './data/marlsaFeaturedWorks.js'
-import { signalDetails } from './data/marlsaSignalDetails.js'
 import './marlsa-artwork-viewer.css'
 
 const asArtwork = (asset, title = asset.label) => ({ src: asset.src, title, alt: asset.alt })
@@ -12,7 +11,7 @@ const galleries = {
   'key-visuals': marlsaFeaturedWorks.map(({ title, artwork }) => asArtwork(artwork, title)),
   sheets: characterSheets.map((asset, index) => asArtwork(asset, `角色三视图 ${String(index + 1).padStart(2, '0')}`)),
   archive: additionalCharacterDesigns.filter(({ id }) => id !== signalSheet.id).map(asset => asArtwork(asset)),
-  signal: [asArtwork(signalSheet, signalSheet.titleZh), ...signalDetails],
+  signal: [asArtwork(signalSheet, signalSheet.titleZh)],
   portraits: [
     asArtwork(portraitStudies[0], 'Saber'),
     asArtwork(portraitStudies[1], '白发肖像'),

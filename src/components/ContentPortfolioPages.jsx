@@ -1,5 +1,4 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
-import { signalDetails } from '../data/marlsaSignalDetails.js'
 import {
   additionalCharacterDesigns,
   characterSheets,
@@ -248,28 +247,23 @@ export function MarlsaCostumeDetails() {
   return <section id="costume-detail" className="marlsa-signal-details" aria-labelledby="marlsa-signal-title" tabIndex={-1}>
     <div className="marlsa-editorial-frame marlsa-signal-frame">
       <header className="marlsa-signal-heading">
-        <div>
-          <p className="marlsa-editorial-label">05 / 服装与装备</p>
-          <h2 id="marlsa-signal-title">{industrialDesign.titleZh}</h2>
-          <p className="marlsa-signal-role">{industrialDesign.roleZh}</p>
-        </div>
-        <a className="marlsa-editorial-text-link" href={industrialDesign.src} data-artwork-viewer="signal" target="_blank" rel="noreferrer">查看完整设定 <span className="marlsa-link-arrow" aria-hidden="true">↗</span></a>
+        <h2 id="marlsa-signal-title" className="marlsa-editorial-label" aria-label={`${industrialDesign.titleZh}的服装与装备`}>05 / 服装与装备</h2>
+        <a className="marlsa-editorial-text-link" href={industrialDesign.src} data-artwork-viewer="signal" target="_blank" rel="noreferrer">放大查看 <span className="marlsa-link-arrow" aria-hidden="true">↗</span></a>
       </header>
-      <div className="marlsa-signal-studies">
-        {signalDetails.map(({ image, src, caption, title, alt, width, height }) => <figure key={image}>
-          <a className="marlsa-artwork-zoom-target" href={src} data-artwork-viewer="signal" aria-label={`放大${title}`} target="_blank" rel="noreferrer">
-            <img
-              src={src}
-              width={width}
-              height={height}
-              alt={alt}
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
-          <figcaption><span>{caption}</span><strong>{title}</strong></figcaption>
-        </figure>)}
-      </div>
+      <figure className="marlsa-signal-plate">
+        <a className="marlsa-artwork-zoom-target" href={industrialDesign.src} data-artwork-viewer="signal" aria-label="放大信号 02 完整设定板" target="_blank" rel="noreferrer">
+          <PerformancePicture
+            sourceKey={performanceKeyForAsset(industrialDesign)}
+            widths={performanceWidthsForAsset(industrialDesign)}
+            fallback={industrialDesign.src}
+            sizes="(max-width: 720px) 90vw, min(90vw, 1100px, max(620px, calc(150svh - 175px)))"
+            {...getAssetDimensions(industrialDesign)}
+            alt="信号 02 完整设定板，包含正面、侧面和背面、信号长刃、配色与局部细节"
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+      </figure>
     </div>
   </section>
 }
