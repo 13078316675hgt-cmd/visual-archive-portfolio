@@ -1,8 +1,29 @@
 export const signalDetails = [
-  { image: 'shell', title: '防护外壳', alt: '三角支撑纹与半透明外壳的正面结构' },
-  { image: 'harness', title: '背部装备', alt: '后视图的模块化背负装置与透明护片' },
-  { image: 'blade', title: '信号长刃', alt: '信号长刃的荧光标记、机械护手与刀柄' },
+  {
+    image: 'front',
+    caption: '正面',
+    title: '防护外壳',
+    alt: '信号 02 的完整正面设定，展示从头部到鞋靴的造型与透明防护外壳',
+    width: 290,
+    height: 593,
+  },
+  {
+    image: 'back',
+    caption: '背面',
+    title: '背部装备',
+    alt: '信号 02 的完整背面设定，展示背负装置、分片下摆与鞋靴',
+    width: 290,
+    height: 593,
+  },
+  {
+    image: 'blade-full',
+    caption: '武器',
+    title: '信号长刃',
+    alt: '从刀尖到刀柄完整展示的信号长刃',
+    width: 142,
+    height: 514,
+  },
 ].map(detail => ({
   ...detail,
-  src: `${import.meta.env.BASE_URL}assets/approved/web/signal-02-${detail.image}-320.webp`,
+  src: `${import.meta.env.BASE_URL}assets/approved/web/signal-02-${detail.image}.webp`,
 }))

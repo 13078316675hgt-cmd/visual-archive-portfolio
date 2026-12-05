@@ -247,25 +247,27 @@ export function MarlsaCostumeDetails() {
 
   return <section id="costume-detail" className="marlsa-signal-details" aria-labelledby="marlsa-signal-title" tabIndex={-1}>
     <div className="marlsa-editorial-frame marlsa-signal-frame">
-      <header>
-        <p className="marlsa-editorial-label">05 / 服装与装备</p>
-        <h2 id="marlsa-signal-title">{industrialDesign.titleZh}</h2>
-        <p className="marlsa-signal-role">{industrialDesign.roleZh}</p>
+      <header className="marlsa-signal-heading">
+        <div>
+          <p className="marlsa-editorial-label">05 / 服装与装备</p>
+          <h2 id="marlsa-signal-title">{industrialDesign.titleZh}</h2>
+          <p className="marlsa-signal-role">{industrialDesign.roleZh}</p>
+        </div>
         <a className="marlsa-editorial-text-link" href={industrialDesign.src} data-artwork-viewer="signal" target="_blank" rel="noreferrer">查看完整设定 <span className="marlsa-link-arrow" aria-hidden="true">↗</span></a>
       </header>
       <div className="marlsa-signal-studies">
-        {signalDetails.map(({ image, src, title, alt }) => <figure key={image}>
+        {signalDetails.map(({ image, src, caption, title, alt, width, height }) => <figure key={image}>
           <a className="marlsa-artwork-zoom-target" href={src} data-artwork-viewer="signal" aria-label={`放大${title}`} target="_blank" rel="noreferrer">
             <img
               src={src}
-              width="320"
-              height="512"
+              width={width}
+              height={height}
               alt={alt}
               loading="lazy"
               decoding="async"
             />
           </a>
-          <figcaption>{title}</figcaption>
+          <figcaption><span>{caption}</span><strong>{title}</strong></figcaption>
         </figure>)}
       </div>
     </div>

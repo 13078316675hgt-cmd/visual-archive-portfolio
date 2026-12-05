@@ -129,12 +129,34 @@
   .marlsa-site .d0919-page01-facts p { font-size: 10px; line-height: 1.7; }
   .marlsa-site .kv02-poster-canvas { background: var(--marlsa-paper); }
   .marlsa-site .kv02-blue-field { background: #f0f3f5; }
-  .marlsa-site .kv02-paper-plane { background: #fff; }
-  .marlsa-site .kv02-ghost-title { color: rgba(53,75,110,.035); }
-  .marlsa-site .kv02-poster-copy h2 { font: 400 clamp(50px, 5vw, 86px)/.98 Impact, 'Arial Narrow', sans-serif; letter-spacing: -.015em; }
-  .marlsa-site .kv02-poster-copy h2 span { color: var(--marlsa-accent); }
-  .marlsa-site .kv02-poster-index { font: 10px/1.6 'Courier New', monospace; letter-spacing: .12em; }
-  .marlsa-site .kv02-poster-subtitle { font-size: 10px; line-height: 1.9; letter-spacing: .08em; }
+  .marlsa-site .kv02-paper-plane { background: linear-gradient(90deg, transparent, #fff 28%); }
+  .marlsa-site .kv02-poster-copy { top: 14%; left: 5%; width: 32%; }
+  .marlsa-site .kv02-art-main { top: 4%; height: 92%; }
+  .marlsa-site .kv02-poster-copy h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .14em .25em;
+    margin: 18px 0 0;
+    color: var(--marlsa-type);
+    line-height: 1;
+  }
+  .marlsa-site .kv02-poster-copy h2 span { white-space: nowrap; }
+  .marlsa-site .kv02-poster-copy h2 small { font-size: .72em; font-weight: 720; }
+  .marlsa-site .kv02-poster-index {
+    gap: 10px;
+    color: var(--marlsa-work-accent);
+    font: 650 11px/1.5 var(--marlsa-display);
+    letter-spacing: .08em;
+  }
+  .marlsa-site .kv02-poster-index i { width: 26px; }
+  .marlsa-site .kv02-poster-subtitle {
+    margin-top: 13px;
+    color: var(--marlsa-secondary);
+    font-size: 14px;
+    line-height: 1.55;
+    letter-spacing: .025em;
+  }
   .marlsa-site .d1001-process-heading { width: 30%; }
   .marlsa-site .d1001-process-heading h2 { font-size: clamp(48px, 5.1vw, 86px); }
   .marlsa-site .d1001-process-steps { top: 17%; bottom: 15%; gap: 0 7%; }

@@ -39,10 +39,10 @@ export function Page02Poster({ website = false }) {
     <div className="kv02-poster-canvas">
       <div className="kv02-blue-field" aria-hidden="true" />
       <div className="kv02-paper-plane" aria-hidden="true" />
-      <div className="kv02-ghost-title" aria-hidden="true">
+      {!website && <div className="kv02-ghost-title" aria-hidden="true">
         <span>CHARACTER</span>
         <span>ARCHIVE</span>
-      </div>
+      </div>}
 
       <div className="kv02-art-field">
         {website ? <WebsiteKeyVisualArtwork asset={asset} className="kv02-art kv02-art-main" /> : <img
@@ -66,9 +66,15 @@ export function Page02Poster({ website = false }) {
       </div>
 
       <header className="kv02-poster-copy">
-        <p className="kv02-poster-index">02 / POSTER PLATE <i aria-hidden="true" /></p>
-        <h2><span>KEY VISUAL</span><span>NO. 02</span></h2>
-        <p className="kv02-poster-subtitle">CHARACTER ILLUSTRATION / SINGLE WORK<br />BLACK · WHITE · BLUE · SIGNAL RED</p>
+        {website ? <>
+          <p className="kv02-poster-index" lang="en"><i aria-hidden="true" /> CHARACTER ILLUSTRATION</p>
+          <h2 lang="en"><span>KEY VISUAL</span>{' '}<small>02</small></h2>
+          <p className="kv02-poster-subtitle">黑白角色主视觉</p>
+        </> : <>
+          <p className="kv02-poster-index">02 / POSTER PLATE <i aria-hidden="true" /></p>
+          <h2><span>KEY VISUAL</span><span>NO. 02</span></h2>
+          <p className="kv02-poster-subtitle">CHARACTER ILLUSTRATION / SINGLE WORK<br />BLACK · WHITE · BLUE · SIGNAL RED</p>
+        </>}
       </header>
 
       <p className="kv02-vertical-meta">VISUAL ARCHIVE / CHARACTER CONCEPT</p>
